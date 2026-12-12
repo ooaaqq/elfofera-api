@@ -81,3 +81,5 @@ GitHub Actions 使用稳定 Rust，运行全部检查后由待打包的发布二
 ## Nix
 
 `nix build` builds the server, runs the Rust checks and exports the generated API contract in `result/share/elfofera-api/contract`. Nix consumers can use the package’s `contract` attribute.
+
+NixOS 可导入 `nixosModules.default` 并启用 `services.elfofera-api.enable`。服务在回环地址监听，`port` 默认 3000，`healthPath` 为只读探针路径。快照来自同一软件包。

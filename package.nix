@@ -38,6 +38,7 @@ let
         inherit (common) meta;
         passthru = {
           inherit binary;
+          snapshot = "${package}/share/elfofera-api/archive.json";
           contract = "${package}/share/elfofera-api/contract";
           checks = {
             format = craneLib.cargoFmt {

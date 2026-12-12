@@ -15,6 +15,7 @@
     in
     {
       packages.${system}.default = package;
+      nixosModules.default = import ./module.nix { inherit package; };
       checks.${system} = package.checks // {
         inherit package;
       };
@@ -37,7 +38,7 @@
           rustfmt
         ];
         text = ''
-          nixfmt flake.nix package.nix
+          nixfmt flake.nix package.nix module.nix
           cargo fmt
         '';
       };
