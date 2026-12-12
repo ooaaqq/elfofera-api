@@ -1,8 +1,5 @@
 use anyhow::{Context, Result, ensure};
-use elfofera_api::{
-    data::{Archive, read_json},
-    model::Dataset,
-};
+use elfofera_api::data::{Archive, read_json};
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
 
@@ -35,9 +32,10 @@ fn build_is_deterministic_and_failed_input_preserves_existing_outputs() -> Resul
         .iter()
         .map(|n| fs::read(output.join(n)))
         .collect::<std::io::Result<Vec<_>>>()?;
-    let dataset: Dataset = read_json(&output.join("archive.json"))?;
-    assert_eq!(dataset.works[0].id, "a");
-    Archive::new(dataset)?;
+    let archive: Archive = read_json(&output.join("archive.json"))?;
+    assert_eq!(archive.data.works[0].id, "a");
+    assert_eq!(archive.works["a"], 0);
+    assert_eq!(archive.sorted_works, [0, 1]);
     let contract: Value = read_json(&output.join("openapi.json"))?;
     assert_eq!(contract["info"]["version"], env!("CARGO_PKG_VERSION"));
     let mut reversed = works;

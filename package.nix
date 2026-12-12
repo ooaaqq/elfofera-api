@@ -12,32 +12,51 @@ let
       fileset = pkgs.lib.fileset.unions [
         ./Cargo.toml
         ./Cargo.lock
-        ./tests
         ./rust
+      ];
+    };
+  };
+  args = common // {
+    cargoArtifacts = craneLib.buildDepsOnly (common // { doCheck = false; });
+  };
+  binary = craneLib.buildPackage (args // { doCheck = false; });
+  checks = args // {
+    src = pkgs.lib.fileset.toSource {
+      root = ./.;
+      fileset = pkgs.lib.fileset.unions [
+        ./Cargo.toml
+        ./Cargo.lock
+        ./rust
+        ./tests
         ./data/calendar/confirmed
       ];
     };
-    nativeCheckInputs = [
-      pkgs.clippy
-      pkgs.rustfmt
-    ];
-    preCheck = ''
-      cargo fmt --all --check
-      cargo clippy --offline --locked --release --all-targets -- -D warnings
-    '';
   };
-  package = craneLib.buildPackage (
-    common
-    // {
-      cargoArtifacts = craneLib.buildDepsOnly (builtins.removeAttrs common [ "preCheck" ]);
-      postInstall = ''
+  package =
+    pkgs.runCommand "${common.pname}-${common.version}"
+      {
+        inherit (common) meta;
+        passthru = {
+          inherit binary;
+          contract = "${package}/share/elfofera-api/contract";
+          checks = {
+            format = craneLib.cargoFmt {
+              inherit (common) pname version;
+              inherit (checks) src;
+            };
+            clippy = craneLib.cargoClippy (
+              checks // { cargoClippyExtraArgs = "--all-targets -- -D warnings"; }
+            );
+            tests = craneLib.cargoTest checks;
+          };
+        };
+      }
+      ''
         content="$out/share/elfofera-api"
         mkdir -p "$content/contract"
-        "$out/bin/elfofera-api" build --output "$content"
+        ln -s ${binary}/bin "$out/bin"
+        "$out/bin/elfofera-api" build --source ${./data/calendar/confirmed} --output "$content"
         mv "$content"/{tools,openapi,members}.json "$content/contract/"
       '';
-      passthru.contract = "${package}/share/elfofera-api/contract";
-    }
-  );
 in
 package

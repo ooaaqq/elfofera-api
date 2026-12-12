@@ -3,10 +3,10 @@ mod validate;
 use crate::model::*;
 use anyhow::{Context, Result, ensure};
 pub use load::read_json;
-use std::{collections::HashMap, path::Path};
+use std::{collections::BTreeMap, path::Path};
 use unicode_normalization::UnicodeNormalization;
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 pub struct DayIndex {
     pub events: Vec<usize>,
     pub performances: Vec<usize>,
@@ -14,13 +14,15 @@ pub struct DayIndex {
     pub recordings: Vec<usize>,
     pub changes: Vec<usize>,
 }
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Archive {
-    pub by_date: HashMap<chrono::NaiveDate, DayIndex>,
+    pub by_date: BTreeMap<chrono::NaiveDate, DayIndex>,
     pub data: Dataset,
-    pub events: HashMap<String, usize>,
-    pub works: HashMap<String, usize>,
-    pub by_work: HashMap<String, Vec<usize>>,
-    pub by_recording: HashMap<Bvid, Vec<usize>>,
+    pub events: BTreeMap<String, usize>,
+    pub works: BTreeMap<String, usize>,
+    pub by_work: BTreeMap<String, Vec<usize>>,
+    pub by_recording: BTreeMap<Bvid, Vec<usize>>,
     pub sorted_works: Vec<usize>,
     pub search: Vec<(Vec<String>, Vec<String>)>,
 }
@@ -69,7 +71,7 @@ impl Archive {
                 )
             })
             .collect();
-        let mut by_date: HashMap<chrono::NaiveDate, DayIndex> = HashMap::new();
+        let mut by_date: BTreeMap<chrono::NaiveDate, DayIndex> = BTreeMap::new();
         for (i, row) in data.events.iter().enumerate() {
             for date in row.dates() {
                 by_date.entry(date).or_default().events.push(i);

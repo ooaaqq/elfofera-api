@@ -1,7 +1,7 @@
 use super::*;
 use std::collections::HashSet;
-fn identities<'a>(keys: impl Iterator<Item = &'a str>) -> Result<HashMap<String, usize>> {
-    let mut map = HashMap::new();
+fn identities<'a>(keys: impl Iterator<Item = &'a str>) -> Result<BTreeMap<String, usize>> {
+    let mut map = BTreeMap::new();
     for (index, key) in keys.enumerate() {
         ensure!(
             !key.is_empty() && key.trim() == key,
@@ -52,10 +52,10 @@ fn assets(values: &[Asset]) -> Result<()> {
 }
 
 pub(super) struct Relations {
-    pub events: HashMap<String, usize>,
-    pub works: HashMap<String, usize>,
-    pub by_work: HashMap<String, Vec<usize>>,
-    pub by_recording: HashMap<Bvid, Vec<usize>>,
+    pub events: BTreeMap<String, usize>,
+    pub works: BTreeMap<String, usize>,
+    pub by_work: BTreeMap<String, Vec<usize>>,
+    pub by_recording: BTreeMap<Bvid, Vec<usize>>,
 }
 pub(super) fn validate(data: &Dataset) -> Result<Relations> {
     let events = identities(data.events.iter().map(|e| e.id.as_str()))?;
@@ -71,8 +71,8 @@ pub(super) fn validate(data: &Dataset) -> Result<Relations> {
     )?;
     let dates = data.plans.iter().map(|e| e.date).collect::<HashSet<_>>();
     ensure!(dates.len() == data.plans.len(), "duplicate plan date");
-    let mut by_work: HashMap<String, Vec<usize>> = HashMap::new();
-    let mut by_recording: HashMap<Bvid, Vec<usize>> = HashMap::new();
+    let mut by_work: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    let mut by_recording: BTreeMap<Bvid, Vec<usize>> = BTreeMap::new();
     for (i, event) in data.events.iter().enumerate() {
         (|| -> Result<()> {
             ensure!(!event.title.trim().is_empty(), "empty event title");

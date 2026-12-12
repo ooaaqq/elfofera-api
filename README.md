@@ -24,7 +24,7 @@ nix develop /path/to/infra#applications
 
 ## 资料构建与运行
 
-`cargo run --locked -- build` 读取整个确认目录，通过严格 Rust 类型与业务规则校验资料及关联，生成 `dist/archive.json`、`dist/openapi.json`
+`cargo run --locked -- build` 读取整个确认目录，通过严格 Rust 类型与业务规则校验资料及关联，生成包含排序、检索和关联索引的只读快照 `dist/archive.json`、`dist/openapi.json`
 、`dist/tools.json` 和 `dist/members.json`。范围来自资料本身，不另设导入日期边界。API 启动时加载并校验
 只读快照、建立内存索引后才监听；无数据库服务、运行时导入或状态迁移。
 

@@ -15,7 +15,20 @@
     in
     {
       packages.${system}.default = package;
-      checks.${system}.default = package;
+      checks.${system} = package.checks // {
+        inherit package;
+      };
+      devShells.${system}.default = pkgs.mkShell {
+        inputsFrom = [ package.binary ];
+        packages = with pkgs; [
+          cargo
+          rustc
+          rustfmt
+          clippy
+          nixfmt
+        ];
+
+      };
       formatter.${system} = pkgs.writeShellApplication {
         name = "format-elfofera-api";
         runtimeInputs = with pkgs; [

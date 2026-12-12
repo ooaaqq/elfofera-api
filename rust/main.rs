@@ -48,7 +48,7 @@ async fn main() -> Result<()> {
             let archive = Archive::read(&source)?;
             std::fs::create_dir_all(&output)?;
             let contract = Contract::new()?;
-            write_json(&output.join("archive.json"), &archive.data)?;
+            write_json(&output.join("archive.json"), &archive)?;
             write_contract(&output, contract)?;
             tracing::info!(
                 events = archive.data.events.len(),
@@ -58,7 +58,7 @@ async fn main() -> Result<()> {
             );
         }
         Command::Serve { snapshot, listen } => {
-            let archive = Archive::new(read_json(&snapshot)?)
+            let archive: Archive = read_json(&snapshot)
                 .with_context(|| format!("invalid snapshot {}", snapshot.display()))?;
             let app = router(App {
                 archive,
