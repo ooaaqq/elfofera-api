@@ -77,3 +77,7 @@ GitHub Actions 使用稳定 Rust，运行全部检查后由待打包的发布二
 发布 tag 和资产不覆盖，修正时递增版本。生产只消费已发布资产，不从源码构建。
 
 依赖由用户按需统一维护，使用 Cargo 和 Nix 原生工具，覆盖 Rust 依赖、锁文件、工具链和 Actions。默认跟进最新正式版，跨主版本升级同步调整调用方和配置；部署版本与哈希保持锁定。
+
+## Nix
+
+`nix build` builds the server, runs the Rust checks and exports the generated API contract in `result/share/elfofera-api/contract`. Nix consumers can use the package’s `contract` attribute.
