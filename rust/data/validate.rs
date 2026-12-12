@@ -60,7 +60,6 @@ pub(super) struct Relations {
 pub(super) fn validate(data: &Dataset) -> Result<Relations> {
     let events = identities(data.events.iter().map(|e| e.id.as_str()))?;
     let works = identities(data.works.iter().map(|e| e.id.as_str()))?;
-    let changes = identities(data.changes.iter().map(|e| e.id.as_str()))?;
     identities(data.performances.iter().map(|e| e.id.as_str()))?;
     identities(data.recordings.iter().map(|e| e.bvid.as_str()))?;
     let plans = identities(data.plans.iter().map(|p| p.id.as_str()))?;
@@ -74,86 +73,8 @@ pub(super) fn validate(data: &Dataset) -> Result<Relations> {
     let mut by_work: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     let mut by_recording: BTreeMap<Bvid, Vec<usize>> = BTreeMap::new();
     for (i, event) in data.events.iter().enumerate() {
-        (|| -> Result<()> {
-            ensure!(!event.title.trim().is_empty(), "empty event title");
-            for members in [
-                &event.recording_named_members,
-                &event.planned_members,
-                &event.credited_members,
-                &event.announced_members,
-                &event.absent_members,
-            ] {
-                unique(members, "event member")?;
-            }
-            unique(&event.related_works, "related work")?;
-            sources(&event.sources)?;
-            assets(&event.assets)?;
-            assets(&event.recordings)?;
-            ensure!(
-                event.kind == EventKind::Announcement || event.basis != EvidenceBasis::Announcement,
-                "an announcement alone cannot confirm an actual event"
-            );
-            if event.kind == EventKind::Livestream {
-                ensure!(
-                    event.content_type.is_some() && event.dimension.is_some(),
-                    "livestream classification is missing"
-                );
-            } else {
-                ensure!(
-                    event.content_type.is_none()
-                        && event.dimension.is_none()
-                        && event.is_unannounced.is_none(),
-                    "non-livestream has livestream classification"
-                );
-            }
-            let recordings = event
-                .recordings
-                .iter()
-                .filter_map(Asset::bvid)
-                .collect::<HashSet<_>>();
-            ensure!(
-                recordings.len() == event.recordings.len(),
-                "invalid or repeated recording reference"
-            );
-            if let Some(bvid) = &event.preferred_recording_bvid {
-                ensure!(
-                    recordings.contains(bvid),
-                    "preferred recording is not listed"
-                );
-            }
-            for stage in &event.stages {
-                ensure!(
-                    stage.recording_bvids.iter().all(|b| recordings.contains(b)),
-                    "stage recording is not listed"
-                );
-            }
-            for relation in &event.relations {
-                match &relation.target {
-                    RecordReference::Event { id } => {
-                        ensure!(events.contains_key(id), "missing event relation {id}")
-                    }
-                    RecordReference::PlanEntry { id } => ensure!(
-                        plan_entries.contains_key(id),
-                        "missing plan entry relation {id}"
-                    ),
-                }
-            }
-            for id in &event.plan_ids {
-                ensure!(plans.contains_key(id), "missing plan {id}");
-            }
-            for claim in &event.recording_date_claims {
-                sources(&claim.sources)?;
-            }
-            for segment in &event.segments {
-                sources(&segment.sources)?;
-                assets(&segment.assets)?;
-                if let Some(id) = &segment.work_id {
-                    ensure!(works.contains_key(id), "missing segment work {id}");
-                }
-            }
-            Ok(())
-        })()
-        .with_context(|| format!("event {}", event.id))?;
+        validate_event(event, &events, &works, &plans, &plan_entries)
+            .with_context(|| format!("event {}", event.id))?;
         ensure!(
             event.end_date.is_none_or(|d| d >= event.date),
             "reversed event dates {}",
@@ -184,20 +105,7 @@ pub(super) fn validate(data: &Dataset) -> Result<Relations> {
         }
     }
     for (i, p) in data.performances.iter().enumerate() {
-        (|| -> Result<()> {
-            unique(&p.credited_members, "credited member")?;
-            unique(&p.video_credited_members, "video credited member")?;
-            let role_members = p.member_roles.iter().map(|r| r.member).collect::<Vec<_>>();
-            unique(&role_members, "member role")?;
-            ensure!(
-                role_members.iter().all(|m| p.credited_members.contains(m)),
-                "role member lacks performance credit"
-            );
-            sources(&p.sources)?;
-            assets(&p.assets)?;
-            Ok(())
-        })()
-        .with_context(|| format!("performance {}", p.id))?;
+        validate_performance(p).with_context(|| format!("performance {}", p.id))?;
         let event = &data.events[*events.get(&p.event_id).with_context(|| {
             format!(
                 "performance {} references missing eventId {}",
@@ -222,9 +130,6 @@ pub(super) fn validate(data: &Dataset) -> Result<Relations> {
         );
         by_work.entry(p.work_id.clone()).or_default().push(i);
     }
-    for indexes in by_work.values_mut() {
-        indexes.sort_by_key(|i| (data.performances[*i].date, &data.performances[*i].id));
-    }
     for work in &data.works {
         ensure!(
             !work.title.trim().is_empty(),
@@ -234,44 +139,153 @@ pub(super) fn validate(data: &Dataset) -> Result<Relations> {
         sources(&work.sources).with_context(|| format!("work {}", work.id))?;
     }
     for plan in &data.plans {
-        (|| -> Result<()> {
-            sources(&plan.sources)?;
-            ensure!(
-                plan.rest_day != Some(true) || plan.entries.is_empty(),
-                "rest day has planned entries"
-            );
-            for entry in &plan.entries {
-                sources(&entry.sources)?;
-                unique(&entry.arrangement.members, "planned member")?;
-                if let Some(count) = entry.arrangement.member_count {
-                    ensure!(
-                        usize::from(count.get()) >= entry.arrangement.members.len(),
-                        "planned member count is too small"
-                    );
-                }
-                for id in &entry.related_event_ids {
-                    ensure!(events.contains_key(id), "missing related event {id}");
-                }
-            }
-            Ok(())
-        })()
-        .with_context(|| format!("plan {}", plan.id))?;
+        validate_plan(plan, &events).with_context(|| format!("plan {}", plan.id))?;
     }
     for recording in &data.recordings {
-        (|| -> Result<()> {
-            sources(&recording.sources)?;
-            ensure!(!recording.title.trim().is_empty(), "empty recording title");
-            ensure!(
-                recording.title_session.hour.is_none_or(|h| h <= 23),
-                "invalid title hour"
-            );
-            let parts = recording.parts.iter().map(|p| p.number).collect::<Vec<_>>();
-            unique(&parts, "recording part number")?;
-            Ok(())
-        })()
-        .with_context(|| format!("recording {}", recording.bvid))?;
+        validate_recording(recording).with_context(|| format!("recording {}", recording.bvid))?;
     }
 
+    validate_changes(data, &events, &plans, &plan_entries)?;
+    Ok(Relations {
+        events,
+        works,
+        by_work,
+        by_recording,
+    })
+}
+type Ids = BTreeMap<String, usize>;
+fn validate_event(
+    event: &Event,
+    events: &Ids,
+    works: &Ids,
+    plans: &Ids,
+    plan_entries: &Ids,
+) -> Result<()> {
+    ensure!(!event.title.trim().is_empty(), "empty event title");
+    for members in [
+        &event.recording_named_members,
+        &event.planned_members,
+        &event.credited_members,
+        &event.announced_members,
+        &event.absent_members,
+    ] {
+        unique(members, "event member")?;
+    }
+    unique(&event.related_works, "related work")?;
+    sources(&event.sources)?;
+    assets(&event.assets)?;
+    assets(&event.recordings)?;
+    ensure!(
+        event.kind == EventKind::Announcement || event.basis != EvidenceBasis::Announcement,
+        "an announcement alone cannot confirm an actual event"
+    );
+    if event.kind == EventKind::Livestream {
+        ensure!(
+            event.content_type.is_some() && event.dimension.is_some(),
+            "livestream classification is missing"
+        );
+    } else {
+        ensure!(
+            event.content_type.is_none()
+                && event.dimension.is_none()
+                && event.is_unannounced.is_none(),
+            "non-livestream has livestream classification"
+        );
+    }
+    let recordings = event
+        .recordings
+        .iter()
+        .filter_map(Asset::bvid)
+        .collect::<HashSet<_>>();
+    ensure!(
+        recordings.len() == event.recordings.len(),
+        "invalid or repeated recording reference"
+    );
+    if let Some(bvid) = &event.preferred_recording_bvid {
+        ensure!(
+            recordings.contains(bvid),
+            "preferred recording is not listed"
+        );
+    }
+    for stage in &event.stages {
+        ensure!(
+            stage.recording_bvids.iter().all(|b| recordings.contains(b)),
+            "stage recording is not listed"
+        );
+    }
+    for relation in &event.relations {
+        match &relation.target {
+            RecordReference::Event { id } => {
+                ensure!(events.contains_key(id), "missing event relation {id}")
+            }
+            RecordReference::PlanEntry { id } => ensure!(
+                plan_entries.contains_key(id),
+                "missing plan entry relation {id}"
+            ),
+        }
+    }
+    for id in &event.plan_ids {
+        ensure!(plans.contains_key(id), "missing plan {id}");
+    }
+    for claim in &event.recording_date_claims {
+        sources(&claim.sources)?;
+    }
+    for segment in &event.segments {
+        sources(&segment.sources)?;
+        assets(&segment.assets)?;
+        if let Some(id) = &segment.work_id {
+            ensure!(works.contains_key(id), "missing segment work {id}");
+        }
+    }
+    Ok(())
+}
+fn validate_performance(p: &Performance) -> Result<()> {
+    unique(&p.credited_members, "credited member")?;
+    unique(&p.video_credited_members, "video credited member")?;
+    let role_members = p.member_roles.iter().map(|r| r.member).collect::<Vec<_>>();
+    unique(&role_members, "member role")?;
+    ensure!(
+        role_members.iter().all(|m| p.credited_members.contains(m)),
+        "role member lacks performance credit"
+    );
+    sources(&p.sources)?;
+    assets(&p.assets)?;
+    Ok(())
+}
+fn validate_plan(plan: &Plan, events: &Ids) -> Result<()> {
+    sources(&plan.sources)?;
+    ensure!(
+        plan.rest_day != Some(true) || plan.entries.is_empty(),
+        "rest day has planned entries"
+    );
+    for entry in &plan.entries {
+        sources(&entry.sources)?;
+        unique(&entry.arrangement.members, "planned member")?;
+        if let Some(count) = entry.arrangement.member_count {
+            ensure!(
+                usize::from(count.get()) >= entry.arrangement.members.len(),
+                "planned member count is too small"
+            );
+        }
+        for id in &entry.related_event_ids {
+            ensure!(events.contains_key(id), "missing related event {id}");
+        }
+    }
+    Ok(())
+}
+fn validate_recording(recording: &Recording) -> Result<()> {
+    sources(&recording.sources)?;
+    ensure!(!recording.title.trim().is_empty(), "empty recording title");
+    ensure!(
+        recording.title_session.hour.is_none_or(|h| h <= 23),
+        "invalid title hour"
+    );
+    let parts = recording.parts.iter().map(|p| p.number).collect::<Vec<_>>();
+    unique(&parts, "recording part number")?;
+    Ok(())
+}
+fn validate_changes(data: &Dataset, events: &Ids, plans: &Ids, plan_entries: &Ids) -> Result<()> {
+    let changes = identities(data.changes.iter().map(|e| e.id.as_str()))?;
     for row in &data.changes {
         row.validate()?;
         for id in &row.event_ids {
@@ -332,10 +346,5 @@ pub(super) fn validate(data: &Dataset) -> Result<Relations> {
         }
     }
 
-    Ok(Relations {
-        events,
-        works,
-        by_work,
-        by_recording,
-    })
+    Ok(())
 }

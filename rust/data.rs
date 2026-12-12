@@ -102,7 +102,6 @@ impl Archive {
         }
         for day in by_date.values_mut() {
             day.events.sort_by_key(|i| &data.events[*i].id);
-            day.changes.sort_by_key(|i| &data.changes[*i].id);
         }
         Ok(Self {
             by_date,
