@@ -17,6 +17,7 @@ let
     };
   };
   args = common // {
+    doInstallCargoArtifacts = false;
     cargoArtifacts = craneLib.buildDepsOnly (common // { doCheck = false; });
   };
   binary = craneLib.buildPackage (args // { doCheck = false; });

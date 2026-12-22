@@ -62,7 +62,7 @@ AI 查询接口的参数、返回结构和示例见 [AI 查询接口](docs/ai-ap
 
 ## 数据备份
 
-完整整理资料位于桌面 `~/.local/share/elfofera-api/.local/calendar-backup-*/`，包括原始来源、evidence、候选和审查过程。它们用于查证和修订，不提交 Git。仓库中的当前数据保留必要的来源 URL、BV 号、日期和定位摘要，足以支持 API 使用和后续定向修订。
+完整整理资料位于 NAS `~/.local/share/elfofera-api/.local/calendar-backup-*/`，包括原始来源、evidence、候选和审查过程。它们用于查证和修订，不提交 Git。仓库中的当前数据保留必要的来源 URL、BV 号、日期和定位摘要，足以支持 API 使用和后续定向修订。
 
 更多规则见 [设计说明](docs/design.md)、[数据说明](data/calendar/README.md) 和 [确认资料说明](data/calendar/confirmed/README.md)。
 
