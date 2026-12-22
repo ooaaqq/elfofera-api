@@ -13,10 +13,9 @@ EOE 时间线、作品和录播资料的只读查询 API。仓库只维护当前
 
 ## 开发环境
 
-Rust 负责资料编译、查询、HTTP、契约和测试，依赖由 `Cargo.lock` 固定。应用版本只声明在 `Cargo.toml`。仓库的 `.envrc` 使用相邻 `../../infra` 仓库的 `applications` 开发环境。
+Rust 负责资料编译、查询、HTTP、契约和测试，依赖由 `Cargo.lock` 固定。应用版本只声明在 `Cargo.toml`。在 NAS 直接使用系统提供的 Rust 工具，其他环境可运行 `nix develop`。
 
 ```sh
-nix develop /path/to/infra#applications
 ./scripts/check.sh
 ```
 
@@ -63,7 +62,7 @@ AI 查询接口的参数、返回结构和示例见 [AI 查询接口](docs/ai-ap
 
 ## 数据备份
 
-完整整理资料位于本机 `.local/calendar-backup-*/`，包括原始来源、evidence、候选和审查过程。它们用于查证和修订，不提交 Git。仓库中的当前数据保留必要的来源 URL、BV 号、日期和定位摘要，足以支持 API 使用和后续定向修订。
+完整整理资料位于桌面 `~/.local/share/elfofera-api/.local/calendar-backup-*/`，包括原始来源、evidence、候选和审查过程。它们用于查证和修订，不提交 Git。仓库中的当前数据保留必要的来源 URL、BV 号、日期和定位摘要，足以支持 API 使用和后续定向修订。
 
 更多规则见 [设计说明](docs/design.md)、[数据说明](data/calendar/README.md) 和 [确认资料说明](data/calendar/confirmed/README.md)。
 
@@ -83,3 +82,40 @@ GitHub Actions 使用稳定 Rust，运行全部检查后由待打包的发布二
 `nix build` builds the server, runs the Rust checks and exports the generated API contract in `result/share/elfofera-api/contract`. Nix consumers can use the package’s `contract` attribute.
 
 NixOS 可导入 `nixosModules.default` 并启用 `services.elfofera-api.enable`。服务在回环地址监听，`port` 默认 3000，`healthPath` 为只读探针路径。快照来自同一软件包。
+
+## 数据维护
+
+### 设计原则
+
+- 工具链持续跟随当前版本，不保留历史兼容层；直接转换确认数据并同步修改调用方，删除旧字段、双读和兼容分支。
+- 应用是只读资料编译器与查询 API：构建负责解析、业务校验和确定性快照，服务只读取快照并建立索引。
+- 日期、身份、状态、关联和动作使用显式类型；业务字段不进入任意 JSON 扩展容器，未知字段在入口拒绝。
+- 每条公开记录有稳定身份；索引、统计与公开投影使用同一套事实和归属规则。
+- 接口与调用方一起重构，删除无用字段、别名、流程和配置。
+- 函数按职责直接组织；不为未来复用预建通用 Repository、Service、依赖注入或插件框架。
+- 外部输入在入口校验，内部优先依赖推导类型。类型断言必须有具体理由。
+- 错误在实际故障边界暴露，不用猜测值、宽松解析、统一重试或 fallback 掩盖失败。
+- 外部请求设置超时；只有可安全重复且有明确收益的暂时性故障允许有限重试。
+- 凭据、Cookie、登录状态、原始抓取响应和本地数据库不提交、不输出。
+
+### 数据边界
+
+- `data/calendar/confirmed/` 是应用构建的唯一资料输入。
+- 当前数据保留必要的来源 URL、BV 号、日期和定位摘要；原始 evidence 不在仓库。
+- 同名不同作品保留独立 ID；计划、取消、改期和实际事件分别保存并关联。
+- 录播按 BV 记录，每场保留一个主要可用版本即可。
+- 歌曲优先采用明确切片、合集分 P 和多来源曲目资料，不从整场录播推导完整歌单。
+- 粉丝二创不进入正式作品和表演清单。
+- 缺少非关键作者信息不阻塞发布；只有会改变日期、场次、身份、作品或可用性的歧义才需要处理。
+
+### 修改和检查
+
+修改前检查工作树并保留无关改动。数据变更后运行：
+
+```sh
+./scripts/check.sh
+```
+
+检查优先覆盖实际 Rust 校验、索引、查询和 HTTP 行为，资料断言不替代行为测试。构建产物、契约与调用方一起验证。
+
+文档变更核对链接、命令和路径。发布数据的原始查证在本机备份中完成，仓库只提交最终确认结果和必要来源摘要。
