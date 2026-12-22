@@ -13,7 +13,7 @@ EOE 时间线、作品和录播资料的只读查询 API。仓库只维护当前
 
 ## 开发环境
 
-Rust 负责资料编译、查询、HTTP、契约和测试，依赖由 `Cargo.lock` 固定。应用版本只声明在 `Cargo.toml`。在 NAS 直接使用系统提供的 Rust 工具，其他环境可运行 `nix develop`。
+Rust 负责资料编译、查询、HTTP、契约和测试，依赖由 `Cargo.lock` 固定。应用版本只声明在 `Cargo.toml`。在 NAS 直接使用系统提供的 Rust 工具，其他环境可运行 `nix develop ../../infra#elfofera-api --override-input elfofera-api .`。
 
 ```sh
 ./scripts/check.sh
@@ -79,9 +79,9 @@ GitHub Actions 使用稳定 Rust，运行全部检查后由待打包的发布二
 
 ## Nix
 
-`nix build` builds the server, runs the Rust checks and exports the generated API contract in `result/share/elfofera-api/contract`. Nix consumers can use the package’s `contract` attribute.
+`nix build ../../infra#elfofera-api --override-input elfofera-api .` builds the server and exports the generated API contract in `result/share/elfofera-api/contract`. Nix consumers can use the package’s `contract` attribute.
 
-NixOS 可导入 `nixosModules.default` 并启用 `services.elfofera-api.enable`。服务在回环地址监听，`port` 默认 3000，`healthPath` 为只读探针路径。快照来自同一软件包。
+NixOS 可导入 `module.nix` 并启用 `services.elfofera-api.enable`。服务在回环地址监听，`port` 默认 3000，`healthPath` 为只读探针路径。快照来自同一软件包。
 
 ## 数据维护
 

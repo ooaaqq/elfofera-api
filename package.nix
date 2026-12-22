@@ -1,4 +1,8 @@
-{ pkgs, craneLib }:
+{
+  pkgs,
+  craneLib,
+  devChecks,
+}:
 let
   manifest = builtins.fromTOML (builtins.readFile ./Cargo.toml);
   common = {
@@ -21,7 +25,8 @@ let
     cargoArtifacts = craneLib.buildDepsOnly (common // { doCheck = false; });
   };
   binary = craneLib.buildPackage (args // { doCheck = false; });
-  checks = args // {
+  checkArgs = devChecks common;
+  checks = checkArgs // {
     src = pkgs.lib.fileset.toSource {
       root = ./.;
       fileset = pkgs.lib.fileset.unions [
