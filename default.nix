@@ -1,7 +1,7 @@
 {
   pkgs,
   craneLib,
-  devChecks,
+  rustDeps,
 }:
 let
   manifest = builtins.fromTOML (builtins.readFile ./Cargo.toml);
@@ -20,13 +20,9 @@ let
       ];
     };
   };
-  args = common // {
-    doInstallCargoArtifacts = false;
-    cargoArtifacts = craneLib.buildDepsOnly (common // { doCheck = false; });
-  };
-  binary = craneLib.buildPackage (args // { doCheck = false; });
-  checkArgs = devChecks common;
-  checks = checkArgs // {
+  deps = rustDeps { inherit common; };
+  binary = craneLib.buildPackage deps.releaseArgs;
+  checkArgs = deps.checkArgs // {
     src = pkgs.lib.fileset.toSource {
       root = ./.;
       fileset = pkgs.lib.fileset.unions [
@@ -43,19 +39,8 @@ let
       {
         inherit (common) meta;
         passthru = {
-          inherit binary;
           snapshot = "${package}/share/elfofera-api/archive.json";
           contract = "${package}/share/elfofera-api/contract";
-          checks = {
-            format = craneLib.cargoFmt {
-              inherit (common) pname version;
-              inherit (checks) src;
-            };
-            clippy = craneLib.cargoClippy (
-              checks // { cargoClippyExtraArgs = "--all-targets -- -D warnings"; }
-            );
-            tests = craneLib.cargoTest checks;
-          };
         };
       }
       ''
@@ -66,4 +51,22 @@ let
         mv "$content"/{tools,openapi,members}.json "$content/contract/"
       '';
 in
-package
+{
+  inherit (deps) cache;
+  packages.default = package;
+  nixosModules.default = import ./module.nix { inherit package; };
+  checks = {
+    format = craneLib.cargoFmt {
+      inherit (common) pname version;
+      inherit (checkArgs) src;
+    };
+    clippy = craneLib.cargoClippy (
+      checkArgs // { cargoClippyExtraArgs = "--all-targets -- -D warnings"; }
+    );
+    tests = craneLib.cargoTest checkArgs;
+  };
+  devShells.default = craneLib.devShell {
+    inputsFrom = [ binary ];
+    packages = [ pkgs.nixfmt ];
+  };
+}
