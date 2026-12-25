@@ -12472,30 +12472,6 @@
       ]
     },
     {
-      "id": "song_45e3f641-0034-44de-8d02-48448e01409f",
-      "title": "恋爱裁判",
-      "originalArtists": [
-        "初音未来"
-      ],
-      "aliases": [],
-      "credits": [],
-      "sources": [
-        {
-          "url": "https://www.bilibili.com/video/BV1ie411U7hU",
-          "summary": "『恋爱裁判』【柚恩翻唱】"
-        },
-        {
-          "url": "https://www.bilibili.com/video/BV1iUZNYZEER",
-          "summary": "【柚恩】经典宅舞翻跳《恋爱裁判》"
-        },
-        {
-          "url": "https://music.163.com/api/search/get?s=%E6%81%8B%E7%88%B1%E8%A3%81%E5%88%A4&type=1&limit=5",
-          "summary": "恋愛裁判 — 初音ミク；专辑《41m》"
-        }
-      ],
-      "notes": []
-    },
-    {
       "id": "song_b35c7090-9645-4c23-9946-ad6480863dbc",
       "title": "恋爱告急",
       "originalArtists": [
@@ -12642,7 +12618,9 @@
       "originalArtists": [
         "初音未来"
       ],
-      "aliases": [],
+      "aliases": [
+        "恋爱裁判"
+      ],
       "credits": [],
       "sources": [
         {
@@ -12651,6 +12629,18 @@
         },
         {
           "url": "https://music.163.com/api/search/get?s=%E6%81%8B%E6%84%9B%E8%A3%81%E5%88%A4&type=1&limit=5",
+          "summary": "恋愛裁判 — 初音ミク；专辑《41m》"
+        },
+        {
+          "url": "https://www.bilibili.com/video/BV1ie411U7hU",
+          "summary": "『恋爱裁判』【柚恩翻唱】"
+        },
+        {
+          "url": "https://www.bilibili.com/video/BV1iUZNYZEER",
+          "summary": "【柚恩】经典宅舞翻跳《恋爱裁判》"
+        },
+        {
+          "url": "https://music.163.com/api/search/get?s=%E6%81%8B%E7%88%B1%E8%A3%81%E5%88%A4&type=1&limit=5",
           "summary": "恋愛裁判 — 初音ミク；专辑《41m》"
         }
       ],
@@ -45670,6 +45660,54 @@
         }
       ],
       "notes": []
+    },
+    {
+      "id": "song_bbe0dcbd-9666-5ffd-a5ed-581c2bb67d41",
+      "title": "失恋阵线联盟",
+      "originalArtists": [
+        "草蜢"
+      ],
+      "aliases": [],
+      "credits": [],
+      "sources": [
+        {
+          "url": "https://www.bilibili.com/video/BV1Rt456eEEH",
+          "summary": "【柚恩翻唱】『失恋阵线联盟』；简介标注原唱：草蜢"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "song_83f38719-fc33-5612-93c9-d06f80124b3c",
+      "title": "偶尔",
+      "originalArtists": [
+        "张韶涵"
+      ],
+      "aliases": [],
+      "credits": [],
+      "sources": [
+        {
+          "url": "https://www.bilibili.com/video/BV1DvWD69EiQ",
+          "summary": "【柚恩翻唱】『偶尔』；简介标注原唱：张韶涵"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "song_d44378b1-8389-581f-b72f-51adaf020d63",
+      "title": "My Jealousy",
+      "originalArtists": [],
+      "aliases": [],
+      "credits": [],
+      "sources": [
+        {
+          "url": "https://www.bilibili.com/video/BV1LQykzCEzB",
+          "summary": "2026.11.25翻唱合集 P8 my jealousy"
+        }
+      ],
+      "notes": [
+        "分P标题未标注原唱；缺失非关键作者信息不阻塞发布。"
+      ]
     }
   ]
 }

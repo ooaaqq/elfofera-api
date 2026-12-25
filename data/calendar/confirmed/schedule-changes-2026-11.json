@@ -1,0 +1,259 @@
+{
+  "changes": [
+    {
+      "id": "chg_93a9cb8b-475b-58cc-80ea-84cd8ce1b06c",
+      "action": "cancellation",
+      "announcedOn": "2026-11-05",
+      "title": "露早11月5日3D直播取消",
+      "impact": {
+        "kind": "dates",
+        "dates": [
+          "2026-11-05"
+        ]
+      },
+      "members": [
+        "luzao"
+      ],
+      "before": [
+        {
+          "date": "2026-11-05",
+          "events": [
+            {
+              "plannedTime": "19:00",
+              "formatLabel": "3D",
+              "participation": "individual",
+              "members": [
+                "luzao"
+              ]
+            }
+          ],
+          "nonStreamActivities": [],
+          "restDay": false,
+          "sources": [
+            {
+              "url": "https://t.bilibili.com/1265957074543575060",
+              "summary": "原周表安排"
+            }
+          ]
+        }
+      ],
+      "after": [],
+      "eventIds": [
+        "evt_09da4e1a-4060-54c0-af11-64ea2a5fc54d"
+      ],
+      "announcementEventIds": [
+        "evt_6e2d9072-04cf-5c07-92c6-838478094560"
+      ],
+      "planIds": [
+        "plan_2026-11-05"
+      ],
+      "planEntryIds": [
+        "plan_entry_0ecad50f-69b1-593c-b85a-29a6c7b5a05e"
+      ],
+      "sources": [
+        {
+          "url": "https://t.bilibili.com/1267167669085274131",
+          "summary": "由于露早GOGO身体不适，原定于今日19:00的3D直播将取消。"
+        }
+      ],
+      "notes": [
+        "原定3D直播取消后，露早于当晚19点场开了约60分钟短电台《一小会电台儿！》。"
+      ]
+    },
+    {
+      "id": "chg_f6a4e14b-099f-5ffa-a666-51f44f38d3d9",
+      "action": "format-change",
+      "announcedOn": "2026-11-06",
+      "title": "露早11月6日3D直播调整为电台",
+      "impact": {
+        "kind": "dates",
+        "dates": [
+          "2026-11-06"
+        ]
+      },
+      "members": [
+        "luzao"
+      ],
+      "before": [
+        {
+          "date": "2026-11-06",
+          "events": [
+            {
+              "plannedTime": "20:50",
+              "formatLabel": "3D",
+              "participation": "individual",
+              "members": [
+                "luzao"
+              ]
+            }
+          ],
+          "nonStreamActivities": [],
+          "restDay": false,
+          "sources": [
+            {
+              "url": "https://t.bilibili.com/1265957074543575060",
+              "summary": "原周表安排"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "date": "2026-11-06",
+          "events": [
+            {
+              "plannedTime": "20:50",
+              "formatLabel": "电台",
+              "participation": "individual",
+              "members": [
+                "luzao"
+              ]
+            }
+          ],
+          "nonStreamActivities": [],
+          "restDay": false,
+          "sources": [
+            {
+              "url": "https://t.bilibili.com/1267500958550589449",
+              "summary": "由于露早GOGO身体状态仍未完全恢复，原定于今日20:50的3D直播调整为电台直播；柚恩不加糖的3D直播正常进行。"
+            }
+          ]
+        }
+      ],
+      "eventIds": [
+        "evt_ee306afc-f466-514e-b9eb-82499040f0c3"
+      ],
+      "announcementEventIds": [
+        "evt_cefded7d-1583-5647-92d4-3d77f85aeabd"
+      ],
+      "planIds": [
+        "plan_2026-11-06"
+      ],
+      "planEntryIds": [
+        "plan_entry_e0d598db-f5a1-5377-a036-742ca60dc583"
+      ],
+      "sources": [
+        {
+          "url": "https://t.bilibili.com/1267500958550589449",
+          "summary": "由于露早GOGO身体状态仍未完全恢复，原定于今日20:50的3D直播调整为电台直播；柚恩不加糖的3D直播正常进行。"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "id": "chg_3f4128d0-f679-56fc-9116-8f065d9dba9f",
+      "action": "activity-pause",
+      "announcedOn": "2026-11-17",
+      "title": "柚恩暂停直播休息调整",
+      "impact": {
+        "kind": "range",
+        "from": "2026-11-17",
+        "through": "2026-12-20"
+      },
+      "members": [
+        "youen"
+      ],
+      "before": [],
+      "after": [],
+      "eventIds": [],
+      "announcementEventIds": [
+        "evt_9037124b-ad50-5df3-887b-1a897754650d"
+      ],
+      "planIds": [],
+      "planEntryIds": [],
+      "sources": [
+        {
+          "url": "https://t.bilibili.com/1271616207206744120",
+          "summary": "经与柚恩不加糖充分沟通，接下来将休息一段时间、暂停直播进行个人状态调整，回归日程将另行通知。"
+        },
+        {
+          "url": "https://t.bilibili.com/1271616443447771175",
+          "summary": "柚恩本人转发说明身体和精神状况需休息调整一阵时间。"
+        }
+      ],
+      "notes": [
+        "12月21日官方周表重新排入柚恩直播，12月23日《我下岸了》实际回归开播。"
+      ]
+    },
+    {
+      "id": "chg_888390a2-e0a3-5137-b869-f65f5f837007",
+      "action": "time-change",
+      "announcedOn": "2026-11-18",
+      "title": "露早11月18日3D直播调整至19:00",
+      "impact": {
+        "kind": "dates",
+        "dates": [
+          "2026-11-18"
+        ]
+      },
+      "members": [
+        "luzao"
+      ],
+      "before": [
+        {
+          "date": "2026-11-18",
+          "events": [
+            {
+              "plannedTime": "20:50",
+              "formatLabel": "3D",
+              "participation": "individual",
+              "members": [
+                "luzao"
+              ]
+            }
+          ],
+          "nonStreamActivities": [],
+          "restDay": false,
+          "sources": [
+            {
+              "url": "https://t.bilibili.com/1271152267003691011",
+              "summary": "原周表安排"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "date": "2026-11-18",
+          "events": [
+            {
+              "plannedTime": "19:00",
+              "formatLabel": "3D",
+              "participation": "individual",
+              "members": [
+                "luzao"
+              ]
+            }
+          ],
+          "nonStreamActivities": [],
+          "restDay": false,
+          "sources": [
+            {
+              "url": "https://t.bilibili.com/1272000112840671304",
+              "summary": "原定于今晚20:50露早GOGO 3D直播调整至19:00开始。"
+            }
+          ]
+        }
+      ],
+      "eventIds": [
+        "evt_74576384-a173-5388-8529-71802c0f5f38"
+      ],
+      "announcementEventIds": [
+        "evt_b4ce1a9c-2111-513f-ba9e-e981e3e26242"
+      ],
+      "planIds": [
+        "plan_2026-11-18"
+      ],
+      "planEntryIds": [
+        "plan_entry_115f8125-4373-538a-a80f-b020aa7e6f48"
+      ],
+      "sources": [
+        {
+          "url": "https://t.bilibili.com/1272000112840671304",
+          "summary": "原定于今晚20:50露早GOGO 3D直播调整至19:00开始。"
+        }
+      ],
+      "notes": []
+    }
+  ]
+}
