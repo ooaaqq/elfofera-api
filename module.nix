@@ -17,11 +17,6 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
-    users.groups.elfofera-api = { };
-    users.users.elfofera-api = {
-      isSystemUser = true;
-      group = "elfofera-api";
-    };
     environment.systemPackages = [ package ];
     systemd.services.elfofera-api = {
       description = "Elfofera read-only EOE query API";
@@ -29,8 +24,7 @@ in
 
       serviceConfig = {
         Type = "exec";
-        User = "elfofera-api";
-        Group = "elfofera-api";
+        DynamicUser = true;
         ExecStart = "${package}/bin/elfofera-api serve --listen 127.0.0.1:${toString cfg.port} --snapshot ${package.snapshot}";
         Restart = "on-failure";
         RestartSec = "5s";

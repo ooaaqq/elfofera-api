@@ -5,50 +5,57 @@
 }:
 let
   manifest = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+  fs = pkgs.lib.fileset;
+  sources = fs.unions [
+    ./Cargo.toml
+    ./Cargo.lock
+    ./rust
+  ];
   common = {
     strictDeps = true;
     cargoExtraArgs = "--locked";
     pname = manifest.package.name;
     inherit (manifest.package) version;
     meta.mainProgram = manifest.package.name;
-    src = pkgs.lib.fileset.toSource {
+    src = fs.toSource {
       root = ./.;
-      fileset = pkgs.lib.fileset.unions [
-        ./Cargo.toml
-        ./Cargo.lock
-        ./rust
-      ];
+      fileset = sources;
     };
   };
   deps = rustDeps { inherit common; };
   binary = craneLib.buildPackage deps.releaseArgs;
   checkArgs = deps.checkArgs // {
-    src = pkgs.lib.fileset.toSource {
+    src = fs.toSource {
       root = ./.;
-      fileset = pkgs.lib.fileset.unions [
-        ./Cargo.toml
-        ./Cargo.lock
-        ./rust
+      fileset = fs.unions [
+        sources
         ./tests
-        ./data/calendar/confirmed
       ];
     };
   };
+  # Consumers of the API schema only need the executable.
+  contract = pkgs.runCommand "elfofera-contract" { } ''
+    ${binary}/bin/elfofera-api contract --output "$out"
+  '';
   package =
     pkgs.runCommand "${common.pname}-${common.version}"
       {
         inherit (common) meta;
         passthru = {
           snapshot = "${package}/share/elfofera-api/archive.json";
-          contract = "${package}/share/elfofera-api/contract";
+          inherit contract;
         };
       }
       ''
         content="$out/share/elfofera-api"
-        mkdir -p "$content/contract"
+        mkdir -p "$content"
         ln -s ${binary}/bin "$out/bin"
         "$out/bin/elfofera-api" build --source ${./data/calendar/confirmed} --output "$content"
-        mv "$content"/{tools,openapi,members}.json "$content/contract/"
+        for file in tools.json openapi.json members.json; do
+          cmp "$content/$file" "${contract}/$file"
+          rm "$content/$file"
+        done
+        ln -s ${contract} "$content/contract"
       '';
 in
 {
@@ -63,7 +70,19 @@ in
     clippy = craneLib.cargoClippy (
       checkArgs // { cargoClippyExtraArgs = "--all-targets -- -D warnings"; }
     );
-    tests = craneLib.cargoTest checkArgs;
+    tests = craneLib.cargoTest (
+      checkArgs
+      // {
+        src = fs.toSource {
+          root = ./.;
+          fileset = fs.unions [
+            sources
+            ./tests
+            ./data/calendar/confirmed
+          ];
+        };
+      }
+    );
   };
   devShells.default = craneLib.devShell {
     inputsFrom = [ binary ];
