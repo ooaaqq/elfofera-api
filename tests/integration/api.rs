@@ -94,6 +94,15 @@ async fn boundary_rejects_invalid_dates_ranges_and_parameters() -> Result<()> {
         request(&app, "/songs").await?.1,
         json!({"error":"not_found"})
     );
+    let query = format!("/v1/works?q={}", "private-input".repeat(20));
+    let invalid = request(&app, &query).await?;
+    assert_eq!(invalid.0, StatusCode::BAD_REQUEST);
+    assert!(
+        invalid.1["error"]
+            .as_str()
+            .is_some_and(|s| s.starts_with("/q:"))
+    );
+    assert!(!invalid.1.to_string().contains("private-input"));
     let malformed = request(&app, "/v1/works/%FF/history").await?;
     assert_eq!(malformed.0, StatusCode::BAD_REQUEST);
     assert!(malformed.1["error"].is_string());

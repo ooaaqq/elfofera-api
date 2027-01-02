@@ -127,9 +127,7 @@ impl Definition {
             object.insert(key.into_owned(), value);
         }
         let value = Value::Object(object);
-        self.validator
-            .validate(&value)
-            .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+        self.validator.validate(&value).map_err(validation_error)?;
         fn parsed<T: DeserializeOwned + Validate>(v: Value) -> Result<T> {
             let input: T = serde_json::from_value(v)?;
             input.validate()?;

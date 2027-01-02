@@ -113,7 +113,7 @@ fn result(
         app.contract
             .work_path
             .validate(&json!({"workId":id}))
-            .map_err(|e| anyhow::anyhow!(e.to_string()))?;
+            .map_err(crate::contract::validation_error)?;
     }
     let value = match app.contract.definitions[index].parse(query.as_deref())? {
         Input::Search(q) => Some(Json(app.archive.search_works(q)).into_response()),

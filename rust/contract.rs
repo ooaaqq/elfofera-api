@@ -10,6 +10,15 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::collections::HashSet;
 
+pub(crate) fn validation_error(error: jsonschema::ValidationError<'_>) -> anyhow::Error {
+    let path = error.instance_path().as_str();
+    if path.is_empty() {
+        anyhow::anyhow!("{}", error.masked())
+    } else {
+        anyhow::anyhow!("{path}: {}", error.masked())
+    }
+}
+
 #[derive(Clone, Copy)]
 pub enum Operation {
     Timeline,
